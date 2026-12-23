@@ -1,0 +1,375 @@
+﻿<Window x:Class="_2026_WpfApp6.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        Title="臺南觀光智慧分析平台"
+        Height="950" Width="1500"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+
+    <Grid Background="#FFF2F5F8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#FF173B57" Padding="15">
+            <StackPanel>
+                <TextBlock Text="臺南觀光智慧分析平台"
+                           FontSize="27" FontWeight="Bold"
+                           Foreground="White"/>
+
+                <TextBlock Text="觀光遊憩區遊客人次、收入與景點分析"
+                           Foreground="#FFDCE8F0" Margin="0,5,0,12"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="UrlTextBox"
+                             Grid.Column="0" Height="36"
+                             Padding="8"
+                             VerticalContentAlignment="Center"
+                             Margin="4"/>
+
+                    <Button Grid.Column="1"
+                            Content="讀取網址資料"
+                            Click="LoadUrlButton_Click"
+                            Margin="4" Padding="15,5"/>
+
+                    <Button Grid.Column="2"
+                            Content="開啟 JSON 檔案"
+                            Click="OpenFileButton_Click"
+                            Margin="4" Padding="15,5"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <TabControl Grid.Row="1" Margin="10">
+
+            <!-- 首頁統計 -->
+            <TabItem Header="首頁統計">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="觀光資料總覽"
+                                   FontSize="23" FontWeight="Bold"
+                                   Margin="5,10"/>
+
+                        <UniformGrid Columns="3" Margin="5">
+                            <Border Background="#FFE2F0FA" CornerRadius="8" Margin="5" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="景點總數"/>
+                                    <TextBlock x:Name="PlaceCountText"
+                                               Text="0 個" FontSize="27"
+                                               FontWeight="Bold" Foreground="#FF2476A8"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FFE3F3E9" CornerRadius="8" Margin="5" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="總遊客人次"/>
+                                    <TextBlock x:Name="VisitorCountText"
+                                               Text="0 人次" FontSize="27"
+                                               FontWeight="Bold" Foreground="#FF348451"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FFFFF0D9" CornerRadius="8" Margin="5" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="總門票收入"/>
+                                    <TextBlock x:Name="IncomeText"
+                                               Text="0 元" FontSize="27"
+                                               FontWeight="Bold" Foreground="#FFB9781C"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <TextBlock Text="去年同期成長分析"
+                                   FontSize="20" FontWeight="Bold"
+                                   Margin="8,20,5,5"/>
+
+                        <TextBlock x:Name="GrowthSummaryText"
+                                   Text="尚未載入資料"
+                                   FontSize="16" Margin="8"/>
+
+                        <TextBlock Text="資料來源"
+                                   FontSize="18" FontWeight="Bold"
+                                   Margin="8,20,5,5"/>
+
+                        <TextBlock x:Name="SourceText"
+                                   Text="尚未載入"
+                                   FontSize="14" Margin="8"
+                                   TextWrapping="Wrap"/>
+
+                        <Button Content="產生 PDF 分析報告"
+                                Click="ExportPdfButton_Click"
+                                HorizontalAlignment="Left"
+                                Padding="18,10" Margin="8,20"
+                                Background="#FF2476A8"
+                                Foreground="White"
+                                FontWeight="Bold"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 圖表分析 -->
+            <TabItem Header="圖表分析">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="觀光數據圖表分析"
+                                   FontSize="21" FontWeight="Bold"
+                                   Margin="5"/>
+
+                        <WrapPanel Margin="5">
+                            <RadioButton Content="直條圖" Tag="Column"
+                                         GroupName="ChartType"
+                                         IsChecked="True"
+                                         Checked="ChartTypeRadioButton_Checked"
+                                         Margin="8"/>
+
+                            <RadioButton Content="折線圖" Tag="Line"
+                                         GroupName="ChartType"
+                                         Checked="ChartTypeRadioButton_Checked"
+                                         Margin="8"/>
+
+                            <RadioButton Content="堆疊長條圖" Tag="StackedColumn"
+                                         GroupName="ChartType"
+                                         Checked="ChartTypeRadioButton_Checked"
+                                         Margin="8"/>
+
+                            <RadioButton Content="散佈圖" Tag="Scatter"
+                                         GroupName="ChartType"
+                                         Checked="ChartTypeRadioButton_Checked"
+                                         Margin="8"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <lvc:CartesianChart x:Name="TourismChart"
+                                        Grid.Row="1"
+                                        LegendLocation="Top"
+                                        Margin="5">
+                        <lvc:CartesianChart.AxisX>
+                            <lvc:Axis Title="觀光景點"
+                                      LabelsRotation="45"/>
+                        </lvc:CartesianChart.AxisX>
+                        <lvc:CartesianChart.AxisY>
+                            <lvc:Axis Title="數值" MinValue="0"/>
+                        </lvc:CartesianChart.AxisY>
+                    </lvc:CartesianChart>
+
+                    <GroupBox Grid.Row="2" Header="選擇分析欄位" Margin="5">
+                        <WrapPanel x:Name="FieldWrapPanel" Margin="5"/>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <!-- 景點排行榜 -->
+            <TabItem Header="景點排行榜">
+                <StackPanel Margin="18">
+                    <TextBlock Text="臺南熱門景點排行榜"
+                               FontSize="23" FontWeight="Bold"
+                               Margin="5,10"/>
+
+                    <TextBlock Text="選擇排名依據" Margin="5,15,5,5"/>
+
+                    <ComboBox x:Name="RankingComboBox"
+                              Width="220" Height="35"
+                              HorizontalAlignment="Left"
+                              SelectedIndex="0"
+                              SelectionChanged="RankingComboBox_SelectionChanged">
+                        <ComboBoxItem Content="遊客人次"/>
+                        <ComboBoxItem Content="門票收入"/>
+                    </ComboBox>
+
+                    <ListView x:Name="RankingListView"
+                              Margin="5,15"
+                              Height="450">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="排名" Width="90"
+                                                DisplayMemberBinding="{Binding Rank}"/>
+                                <GridViewColumn Header="景點名稱" Width="300"
+                                                DisplayMemberBinding="{Binding Name}"/>
+                                <GridViewColumn Header="數值" Width="220"
+                                                DisplayMemberBinding="{Binding Value}"/>
+                                <GridViewColumn Header="去年同期成長率" Width="180"
+                                                DisplayMemberBinding="{Binding Growth}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 景點地圖 -->
+            <TabItem Header="景點地圖">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="臺南觀光景點區域示意圖"
+                                   FontSize="23" FontWeight="Bold"
+                                   Margin="5"/>
+
+                        <TextBlock Text="依景點所在區域分類，點擊景點可查看遊客資料。此圖為區域示意，非精確比例地圖。"
+                                   Margin="5" Foreground="Gray"/>
+
+                        <Canvas x:Name="MapCanvas"
+                                Width="1000" Height="570"
+                                Background="#FFEAF1E8"
+                                Margin="5"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 假日平日比較 -->
+            <TabItem Header="假日與平日分析">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="假日與非假日遊客人次比較"
+                               FontSize="22" FontWeight="Bold"
+                               Margin="8"/>
+
+                    <lvc:CartesianChart x:Name="HolidayChart"
+                                        Grid.Row="1"
+                                        LegendLocation="Top"
+                                        Margin="8">
+                        <lvc:CartesianChart.AxisX>
+                            <lvc:Axis Title="觀光景點"
+                                      LabelsRotation="45"/>
+                        </lvc:CartesianChart.AxisX>
+                        <lvc:CartesianChart.AxisY>
+                            <lvc:Axis Title="遊客人次"
+                                      MinValue="0"/>
+                        </lvc:CartesianChart.AxisY>
+                    </lvc:CartesianChart>
+                </Grid>
+            </TabItem>
+
+            <!-- 資料管理 -->
+            <TabItem Header="資料管理">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Margin="5">
+                        <TextBox x:Name="SearchTextBox"
+                                 Width="190" Height="34"
+                                 Padding="7"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="搜尋景點名稱"
+                                 TextChanged="FilterTextChanged"/>
+
+                        <ComboBox x:Name="VisitorFilterComboBox"
+                                  Width="130" Height="34"
+                                  Margin="5,0"
+                                  SelectedIndex="0"
+                                  SelectionChanged="FilterSelectionChanged">
+                            <ComboBoxItem Content="全部景點"/>
+                            <ComboBoxItem Content="有購票遊客"/>
+                            <ComboBoxItem Content="有免費遊客"/>
+                        </ComboBox>
+
+                        <TextBlock Text="最低人次" VerticalAlignment="Center" Margin="5"/>
+                        <TextBox x:Name="MinimumVisitorsTextBox"
+                                 Width="100" Height="34"
+                                 Padding="7"
+                                 Text="0"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="FilterTextChanged"/>
+
+                        <ComboBox x:Name="SortComboBox"
+                                  Width="150" Height="34"
+                                  Margin="5,0"
+                                  SelectedIndex="0"
+                                  SelectionChanged="SortComboBox_SelectionChanged">
+                            <ComboBoxItem Content="依遊客人次排序"/>
+                            <ComboBoxItem Content="依門票收入排序"/>
+                            <ComboBoxItem Content="依景點名稱排序"/>
+                            <ComboBoxItem Content="依成長率排序"/>
+                        </ComboBox>
+
+                        <Button Content="清除條件"
+                                Click="ClearFilterButton_Click"
+                                Padding="12,5" Margin="5,0"/>
+
+                        <Button Content="匯出勾選資料 CSV"
+                                Click="ExportButton_Click"
+                                Padding="12,5" Margin="5,0"
+                                Background="#FF438B68"
+                                Foreground="White"/>
+                    </WrapPanel>
+
+                    <DataGrid x:Name="TourismDataGrid"
+                              Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="False"
+                              SelectionMode="Extended"
+                              Margin="5"
+                              AlternatingRowBackground="#FFEFF4F7">
+
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="匯出"
+                                Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                Width="55"/>
+
+                            <DataGridTextColumn Header="觀光景點"
+                                Binding="{Binding PlaceName}"
+                                IsReadOnly="True" Width="*"/>
+
+                            <DataGridTextColumn Header="購票人次"
+                                Binding="{Binding PaidVisitors}"
+                                IsReadOnly="True" Width="100"/>
+
+                            <DataGridTextColumn Header="免費人次"
+                                Binding="{Binding FreeVisitors}"
+                                IsReadOnly="True" Width="100"/>
+
+                            <DataGridTextColumn Header="假日人次"
+                                Binding="{Binding HolidayVisitors}"
+                                IsReadOnly="True" Width="100"/>
+
+                            <DataGridTextColumn Header="非假日人次"
+                                Binding="{Binding WeekdayVisitors}"
+                                IsReadOnly="True" Width="110"/>
+
+                            <DataGridTextColumn Header="門票收入"
+                                Binding="{Binding TicketIncome}"
+                                IsReadOnly="True" Width="110"/>
+
+                            <DataGridTextColumn Header="去年同期成長率"
+                                Binding="{Binding GrowthRate, StringFormat={}{0:F2}%}"
+                                IsReadOnly="True" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock x:Name="RecordCountText"
+                               Grid.Row="2"
+                               Text="目前顯示 0 筆資料"
+                               Margin="5"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <StatusBar Grid.Row="2">
+            <TextBlock x:Name="StatusTextBlock"
+                       Text="準備就緒"/>
+        </StatusBar>
+    </Grid>
+</Window>
